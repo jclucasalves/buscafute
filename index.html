@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BuscaFute | Motor de Busca Esportivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-color: #050a09;
+  --bg-gradient: radial-gradient(circle at 50% 0%, #0f241e 0%, #050a09 70%);
+  --s1: rgba(255, 255, 255, 0.03);
+  --s2: rgba(255, 255, 255, 0.05);
+  --s3: rgba(255, 255, 255, 0.08);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-hover: rgba(0, 230, 118, 0.4);
+  --text: #F0F5F4;
+  --muted: #8AA8A3;
+  --muted2: #5A7873;
+  --green: #00E676;
+  --green-dim: #00C864;
+  --green-bg: rgba(0,230,118,.15);
+  --green-glow: 0 0 20px rgba(0,230,118,.2);
+  --amber: #FFB300;
+  --amber-bg: rgba(255,179,0,.15);
+  --red: #FF5252;
+  --red-bg: rgba(255,82,82,.15);
+  --radius: 16px;
+  --font-title: 'Oswald', sans-serif;
+  --font-body: 'Inter', sans-serif;
+}
+
+html{scroll-behavior:smooth}
+body{
+  background: var(--bg-color);
+  background-image: var(--bg-gradient);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--s3); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* NAV */
+header{
+  position:sticky;top:0;z-index:100;
+  background: rgba(5, 10, 9, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.5rem;
+}
+.header-inner{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  height:72px;gap:1.5rem;
+}
+.logo{
+  font-family: var(--font-title);
+  font-size: 1.5rem;font-weight: 700;
+  color: var(--text);
+  cursor: pointer; transition: transform 0.2s;
+}
+.logo:hover { transform: scale(1.05); }
+.logo span{color: var(--green)}
+
+/* SEARCH */
+.search-wrap{display:flex;align-items:center;gap:.75rem;flex:1;max-width:680px}
+.toggle{
+  display:flex; background: var(--s1);
+  border:1px solid var(--border); border-radius: 10px;
+  padding: 4px; flex-shrink:0;
+}
+.toggle button{
+  padding: .5rem 1rem;font-size: 13px;font-weight: 500;
+  background: transparent;border: none;color: var(--muted);
+  border-radius: 6px; cursor:pointer;transition:all .2s;
+  font-family: var(--font-body);
+}
+.toggle button.active{background: var(--green);color: #000; font-weight: 600; box-shadow: var(--green-glow);}
+.search-field{
+  display:flex;flex:1; background: var(--s1);
+  border:1px solid var(--border);border-radius: 10px;
+  transition: all .2s;
+}
+.search-field:focus-within{
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(0,230,118,0.1);
+}
+.search-field input{
+  flex:1;background:none;border:none;outline:none;
+  padding: .65rem 1.2rem;font-size: 14px;color: var(--text);
+  font-family: var(--font-body);min-width:0;
+}
+.search-field input::placeholder{color: var(--muted2)}
+.search-field button{
+  background: transparent;border:none;border-left: 1px solid var(--border);
+  padding: 0 1.25rem;font-size: 14px;font-weight: 600;
+  color: var(--green);cursor:pointer;
+  font-family: var(--font-title); transition: all .2s;
+}
+.search-field button:hover{background: var(--green-bg); color: var(--green-dim);}
+
+/* MAIN */
+main{max-width:1200px;margin:0 auto;padding: 3rem 1.5rem 5rem; min-height: 80vh;}
+
+.hero{text-align:center;padding:4rem 1rem; animation: fadeIn 0.6s ease;}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.hero-tag{
+  display:inline-block;
+  background: var(--green-bg);border:1px solid rgba(0,230,118,0.3);
+  color: var(--green);font-size: 11px;font-weight: 600;
+  padding: 6px 14px;border-radius: 30px; letter-spacing: .08em;
+  text-transform:uppercase;margin-bottom:1.5rem;
+  box-shadow: var(--green-glow);
+}
+.hero h1{
+  font-family: var(--font-title); font-size: clamp(2.8rem, 7vw, 4.5rem);
+  font-weight: 700;line-height: 1.1; color: var(--text); margin-bottom:1rem;
+}
+.hero h1 em{color: var(--green);font-style:normal;}
+.hero p{font-size: 1.1rem;color: var(--muted);max-width: 500px;margin: 0 auto; line-height: 1.5;}
+.hints{ display:flex;flex-wrap:wrap;justify-content:center;gap: .75rem; margin-top:2rem; }
+.hint{
+  background: var(--s2);border:1px solid var(--border);
+  color: var(--muted);font-size: 13px;padding: 8px 16px;
+  border-radius: 8px;cursor:pointer;transition:all .2s; font-weight: 500;
+}
+.hint:hover{border-color: var(--green);color: var(--green); background: var(--green-bg); transform: translateY(-2px);}
+
+/* RESULTS */
+.results-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 2rem; border-bottom: 1px solid var(--border);
+  padding-bottom: 1rem; animation: fadeIn 0.4s ease;
+}
+.btn-back {
+  background: var(--s2); border: 1px solid var(--border);
+  color: var(--text); padding: 8px 16px; border-radius: 8px;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  display: flex; align-items: center; gap: 6px; transition: all 0.2s;
+}
+.btn-back:hover { background: var(--s3); border-color: var(--green); color: var(--green); }
+.section-label{
+  font-family: var(--font-title); font-size: 1.1rem;letter-spacing: .05em;
+  text-transform:uppercase; color: var(--green);
+}
+
+.grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:1.25rem; }
+
+/* CARDS */
+.team-card, .player-card {
+  background: var(--s1);border:1px solid var(--border);border-radius: var(--radius);
+  padding: 1.5rem 1rem; cursor:pointer;transition:all .3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  display:flex;flex-direction:column;align-items:center;gap: 1rem;
+  text-align:center;position:relative;overflow:hidden; backdrop-filter: blur(10px);
+}
+.player-card { flex-direction: row; text-align: left; padding: 1rem; }
+.team-card:hover, .player-card:hover {
+  border-color: var(--border-hover); transform: translateY(-5px); background: var(--s2);
+}
+.team-badge{ width: 80px;height: 80px;object-fit:contain; transition: transform 0.3s; }
+.team-card:hover .team-badge { transform: scale(1.1); }
+.player-thumb{ width: 64px;height: 64px;border-radius: 12px;object-fit:cover; background: var(--s3); flex-shrink:0; }
+.team-name{ font-family: var(--font-title);font-size: 1.15rem;font-weight:600; color: var(--text); }
+.player-name{ font-family: var(--font-title);font-size: 1.05rem;font-weight:600; margin-bottom: 6px; }
+.team-meta, .player-meta{ display:flex;flex-direction:column;gap: 5px; font-size: 12px;color: var(--muted); }
+.tag-league{
+  background: var(--green-bg);color: var(--green); font-size: 11px;font-weight: 600;
+  padding: 3px 10px;border-radius: 6px; display:inline-block; border: 1px solid rgba(0,230,118,0.2);
+}
+.pos-tag { color: var(--green); font-weight: 600; font-size: 11px; text-transform: uppercase;}
+
+/* PANEL */
+.overlay{
+  position:fixed;inset:0;background: rgba(0,0,0,0.8); backdrop-filter: blur(3px); z-index:200;
+  opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.overlay.open{opacity:1;pointer-events:all}
+.panel{
+  position:fixed;top:0;right:0;bottom:0;width:min(600px, 100vw);
+  background: #081210; border-left:1px solid var(--border);
+  z-index:201;overflow-y:auto;
+  transform:translateX(100%);transition:transform .4s cubic-bezier(.2,0.8,.2,1);
+  display:flex;flex-direction:column; box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+}
+.panel.open{transform:translateX(0)}
+.panel-header{
+  position:sticky;top:0; background: rgba(8, 18, 16, 0.9); backdrop-filter: blur(10px);
+  border-bottom:1px solid var(--border); padding: 1.25rem 1.5rem;
+  display:flex;align-items:center;justify-content: space-between; z-index:10;
+}
+.panel-title { font-family: var(--font-title); font-size: 1.25rem; font-weight: 600; color: var(--text); }
+.panel-close{
+  background: var(--s2);border:1px solid var(--border);border-radius: 50%;
+  width: 36px;height: 36px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size: 16px;color: var(--text);transition:all .2s;
+}
+.panel-close:hover{background: var(--red-bg); color: var(--red); border-color: rgba(255,82,82,0.4); transform: rotate(90deg);}
+.panel-body{padding: 1.5rem;flex:1;display:flex;flex-direction:column;gap: 2rem;}
+
+/* HERO BANNER */
+.hero-banner-wrap {
+  position: relative; border-radius: 16px; overflow: hidden; background: var(--s2);
+  border: 1px solid var(--border); padding: 2rem 1.5rem; display: flex; gap: 1.5rem; align-items: center;
+}
+.hero-banner-bg {
+  position: absolute; inset: 0; opacity: 0.15; filter: blur(20px);
+  background-size: cover; background-position: center; z-index: 0;
+}
+.hero-banner-content { position: relative; z-index: 1; display: flex; gap: 1.5rem; align-items: center; width: 100%;}
+.hero-img-lg{ width: 100px;height: 100px;object-fit:contain;flex-shrink:0; filter:drop-shadow(0 8px 16px rgba(0,0,0,0.5)); }
+.hero-img-player { width: 100px;height: 100px;border-radius: 16px;object-fit:cover; border: 2px solid var(--border); }
+.hero-title-lg{ font-family: var(--font-title);font-size: 1.8rem;font-weight:700; color: var(--text);line-height:1.1;margin-bottom:.5rem; }
+.hero-sub-lg{font-size: 13.5px;color: var(--muted);line-height:1.6}
+
+/* TOPIC CARDS (REPLACING TEXT) */
+.info-section-title {
+  font-family: var(--font-title); font-size: 1rem; color: var(--text); 
+  border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 16px;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.topic-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;
+}
+.topic-card {
+  background: var(--s1); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+  transition: background 0.2s;
+}
+.topic-card:hover { background: var(--s2); border-color: rgba(255,255,255,0.2); }
+.topic-icon { font-size: 1.5rem; flex-shrink: 0; }
+.topic-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-bottom: 2px; }
+.topic-value { font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.3; }
+
+.social-links { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;}
+.social-btn {
+  font-size: 12px; background: var(--s2); color: var(--text); text-decoration: none;
+  padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); transition: all 0.2s;
+}
+.social-btn:hover { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+
+/* SCOREBOARD */
+.match-item{
+  background: var(--s1);border:1px solid var(--border);border-radius: 12px;
+  padding: 1rem; display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap: 1rem;
+  margin-bottom: 8px; transition: transform 0.2s;
+}
+.match-item:hover { background: var(--s2); transform: scale(1.02); }
+.match-team{display:flex;align-items:center;gap:.75rem;font-size: 13px;font-weight: 500;color: var(--text);min-width:0}
+.match-team.away{flex-direction:row-reverse;text-align:right}
+.match-team-badge{width: 28px;height: 28px;object-fit:contain;flex-shrink:0}
+.match-team-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size: 14px;}
+.match-score{ text-align:center;flex-shrink:0; background: var(--bg-color); padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); }
+.score-num{ font-family: var(--font-title);font-size: 1.4rem;font-weight:700; color: var(--text); }
+.score-upcoming{ font-family: var(--font-title);font-size: 1rem;font-weight:600; color: var(--green); }
+.match-date{font-size: 11px;color: var(--muted);margin-top:4px}
+.result-badge{
+  display:inline-block;font-size: 10px;font-weight:700;letter-spacing:.1em;
+  padding:3px 8px;border-radius:6px;text-transform:uppercase; margin-top: 6px;
+}
+.result-W{background: var(--green-bg);color: var(--green); border: 1px solid rgba(0,230,118,0.3);}
+.result-L{background: var(--red-bg);color: var(--red); border: 1px solid rgba(255,82,82,0.3);}
+.result-D{background: var(--amber-bg);color: var(--amber); border: 1px solid rgba(255,179,0,0.3);}
+
+/* STATES */
+.state-box{ text-align:center;padding: 4rem 2rem; display:flex;flex-direction:column;align-items:center;gap: 1rem; }
+.state-icon{font-size: 3.5rem; opacity:.5; margin-bottom: 10px; filter: grayscale(100%);}
+.state-title{font-family: var(--font-title);font-size: 1.3rem;font-weight:600;color: var(--text)}
+.state-sub{font-size: 14px;color: var(--muted);max-width: 300px}
+.loading-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.25rem}
+.skeleton{
+  background: var(--s1);border:1px solid var(--border);border-radius: var(--radius);
+  height: 200px;position:relative;overflow:hidden;
+}
+.skeleton::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.05) 50%,transparent 100%);
+  animation:shimmer 1.5s infinite;
+}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.spinner{
+  width: 40px;height: 40px;border: 3px solid var(--s3);
+  border-top-color: var(--green);border-radius:50%;
+  animation:spin .8s cubic-bezier(0.6, 0.2, 0.4, 0.8) infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-box{
+  background: var(--red-bg);border:1px solid rgba(255,82,82,.3);
+  border-radius: 12px;padding: 1.25rem; font-size: 14px;color: #ff8a8a; 
+}
+
+@media(max-width:600px){
+  .header-inner{gap:.75rem;}
+  .logo{font-size: 1.2rem;}
+  .hero h1{font-size: 2.2rem;}
+  .search-wrap { display: flex; flex-direction: column; width: 100%; align-items: stretch; }
+  .toggle { justify-content: center; }
+  .match-item{grid-template-columns:1fr auto 1fr; padding: 0.75rem;}
+  .match-team-name{font-size: 12px;}
+  .match-team-badge{width: 20px; height: 20px;}
+  .panel { width: 100vw; }
+  .topic-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo" onclick="goHome()" title="Voltar ao Início">⚽ Busca<span>Fute</span></div>
+    <div class="search-wrap">
+      <div class="toggle">
+        <button id="btn-times" class="active" onclick="setMode('times')">Times</button>
+        <button id="btn-jogadores" onclick="setMode('jogadores')">Jogadores</button>
+      </div>
+      <div class="search-field">
+        <input type="text" id="search-input" placeholder="Buscar time... (ex: Flamengo, Arsenal)" autocomplete="off">
+        <button onclick="doSearch()">Buscar</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="hero-section" class="hero">
+    <div class="hero-tag">Dados Oficiais via TheSportsDB</div>
+    <h1>O seu motor de busca<br><em>esportivo definitivo</em></h1>
+    <p>Explore estatísticas, dados resumidos e resultados em tempo real de qualquer time ou jogador do mundo, totalmente em português.</p>
+    <div class="hints">
+      <span class="hint" onclick="quickSearch('Flamengo')">Flamengo</span>
+      <span class="hint" onclick="quickSearch('Arsenal')">Arsenal</span>
+      <span class="hint" onclick="quickSearch('Real Madrid')">Real Madrid</span>
+      <span class="hint" onclick="quickSearch('Neymar')">Neymar</span>
+      <span class="hint" onclick="quickSearch('Haaland')">Haaland</span>
+      <span class="hint" onclick="quickSearch('São Paulo')">São Paulo</span>
+    </div>
+  </div>
+
+  <div id="results-section" style="display:none">
+    <div class="results-header">
+      <div class="section-label" id="results-label">Resultados</div>
+      <button class="btn-back" onclick="goHome()">← Voltar ao Início</button>
+    </div>
+    <div id="results-container"></div>
+  </div>
+</main>
+
+<div class="overlay" id="overlay" onclick="closePanel()"></div>
+<div class="panel" id="panel">
+  <div class="panel-header" id="panel-header"></div>
+  <div class="panel-body" id="panel-body">
+    <div class="state-box"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<script>
+const API = 'https://www.thesportsdb.com/api/v1/json/3';
+let mode = 'times';
+
+function traduzirPosicao(pos) {
+  if (!pos) return '';
+  const p = pos.toLowerCase();
+  if(p.includes('goalkeeper')) return 'Goleiro';
+  if(p.includes('defender') || p.includes('back')) return 'Defensor';
+  if(p.includes('midfielder')) return 'Meio-campo';
+  if(p.includes('forward') || p.includes('striker') || p.includes('winger')) return 'Atacante';
+  return pos;
+}
+
+function traduzirStatus(status) {
+  if (!status) return '';
+  const s = status.toLowerCase();
+  if(s === 'active') return 'Em Atividade';
+  if(s === 'retired') return 'Aposentado';
+  if(s === 'injured') return 'Lesionado';
+  if(s === 'suspended') return 'Suspenso';
+  return status;
+}
+
+function goHome() {
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('hero-section').style.display = 'block';
+  document.getElementById('search-input').value = '';
+  closePanel();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('btn-times').classList.toggle('active', m === 'times');
+  document.getElementById('btn-jogadores').classList.toggle('active', m === 'jogadores');
+  const input = document.getElementById('search-input');
+  input.placeholder = m === 'times' ? 'Buscar time... (ex: Flamengo, Arsenal)' : 'Buscar jogador... (ex: Neymar, Messi)';
+  input.focus();
+}
+
+function quickSearch(q) {
+  if(['Neymar', 'Messi', 'Haaland', 'Ronaldo'].includes(q)) setMode('jogadores');
+  else setMode('times');
+  document.getElementById('search-input').value = q;
+  doSearch();
+}
+
+async function doSearch() {
+  const q = document.getElementById('search-input').value.trim();
+  if (!q) return;
+
+  document.getElementById('hero-section').style.display = 'none';
+  document.getElementById('results-section').style.display = 'block';
+  showLoading();
+
+  try {
+    const endpoint = mode === 'times'
+      ? `${API}/searchteams.php?t=${encodeURIComponent(q)}`
+      : `${API}/searchplayers.php?p=${encodeURIComponent(q)}`;
+
+    const res = await fetch(endpoint);
+    const data = await res.json();
+
+    if (mode === 'times') renderTeams(data.teams, q);
+    else renderPlayers(data.player, q);
+  } catch (e) {
+    showError('Não foi possível conectar à base de dados. Tente novamente.');
+  }
+}
+
+function renderTeams(teams, q) {
+  const label = document.getElementById('results-label');
+  const container = document.getElementById('results-container');
+
+  if (!teams || teams.length === 0) {
+    label.textContent = `Nenhum resultado para "${q}"`;
+    container.innerHTML = `
+      <div class="state-box">
+        <div class="state-icon">🕵️</div>
+        <div class="state-title">Nenhum time encontrado</div>
+        <div class="state-sub">Verifique a ortografia ou tente um nome diferente.</div>
+      </div>`;
+    return;
+  }
+
+  label.textContent = `${teams.length} Time${teams.length > 1 ? 's' : ''} Encontrado${teams.length > 1 ? 's' : ''}`;
+  container.innerHTML = `<div class="grid">${teams.map(t => `
+    <div class="team-card" onclick="openTeamPanel('${t.idTeam}', '${esc(t.strTeam)}')">
+      ${t.strTeamBadge ? `<img class="team-badge" src="${t.strTeamBadge}" alt="${esc(t.strTeam)}">` : `<div class="team-badge-fallback">${t.strTeam.charAt(0)}</div>`}
+      <div class="team-name">${esc(t.strTeam)}</div>
+      <div class="team-meta">
+        ${t.strLeague ? `<span class="tag-league">${esc(t.strLeague)}</span>` : ''}
+        <span>${t.strCountry || '—'}</span>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+function renderPlayers(players, q) {
+  const label = document.getElementById('results-label');
+  const container = document.getElementById('results-container');
+
+  if (!players || players.length === 0) {
+    label.textContent = `Nenhum resultado para "${q}"`;
+    container.innerHTML = `
+      <div class="state-box">
+        <div class="state-icon">🕵️</div>
+        <div class="state-title">Nenhum jogador encontrado</div>
+        <div class="state-sub">Verifique a ortografia ou busque pelo sobrenome.</div>
+      </div>`;
+    return;
+  }
+
+  label.textContent = `${players.length} Jogador${players.length > 1 ? 'es' : ''} Encontrado${players.length > 1 ? 's' : ''}`;
+  container.innerHTML = `<div class="grid">${players.slice(0, 30).map(p => `
+    <div class="player-card" onclick="openPlayerPanel('${p.idPlayer}', '${esc(p.strPlayer)}')">
+      ${p.strThumb ? `<img class="player-thumb" src="${p.strThumb}/preview">` : `<div class="player-thumb" style="display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-family:var(--font-title);color:var(--muted)">${p.strPlayer.charAt(0)}</div>`}
+      <div class="player-info">
+        <div class="player-name">${esc(p.strPlayer)}</div>
+        <div class="player-meta">
+          ${p.strPosition ? `<span class="pos-tag">${traduzirPosicao(p.strPosition)}</span><br>` : ''}
+          ${p.strTeam ? esc(p.strTeam) : ''}
+        </div>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+async function openTeamPanel(id, name) {
+  openPanel(name);
+
+  try {
+    const [teamRes, lastRes, nextRes] = await Promise.all([
+      fetch(`${API}/lookupteam.php?id=${id}`).then(r => r.json()),
+      fetch(`${API}/eventslast.php?id=${id}`).then(r => r.json()),
+      fetch(`${API}/eventsnext.php?id=${id}`).then(r => r.json()),
+    ]);
+
+    const t = teamRes.teams?.[0];
+    const last = lastRes.results || [];
+    const next = nextRes.events || [];
+
+    if (!t) { showPanelError('Dados não encontrados.'); return; }
+    
+    let html = `
+      <div class="hero-banner-wrap">
+        ${t.strTeamBadge ? `<div class="hero-banner-bg" style="background-image: url('${t.strTeamBadge}')"></div>` : ''}
+        <div class="hero-banner-content">
+          ${t.strTeamBadge ? `<img class="hero-img-lg" src="${t.strTeamBadge}">` : ''}
+          <div>
+            <div class="hero-title-lg">${esc(t.strTeam)}</div>
+            <div class="hero-sub-lg">
+              ${t.strCountry ? `📍 ${esc(t.strCountry)}` : ''}
+            </div>
+            <div class="social-links">
+              ${t.strWebsite ? `<a href="https://${t.strWebsite.replace('https://','')}" target="_blank" class="social-btn">🌐 Site Oficial</a>` : ''}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="info-section-title">Histórico e Dossiê do Clube</div>
+        <div class="topic-grid">
+          ${t.strLeague ? `<div class="topic-card"><div class="topic-icon">🏆</div><div><div class="topic-label">Liga Principal</div><div class="topic-value">${esc(t.strLeague)}</div></div></div>` : ''}
+          ${t.intFormedYear && t.intFormedYear !== "0" ? `<div class="topic-card"><div class="topic-icon">📅</div><div><div class="topic-label">Ano de Fundação</div><div class="topic-value">${t.intFormedYear}</div></div></div>` : ''}
+          ${t.strStadium ? `<div class="topic-card"><div class="topic-icon">🏟️</div><div><div class="topic-label">Estádio Oficial</div><div class="topic-value">${esc(t.strStadium)}</div></div></div>` : ''}
+          ${t.intStadiumCapacity && t.intStadiumCapacity !== "0" ? `<div class="topic-card"><div class="topic-icon">👥</div><div><div class="topic-label">Capacidade Máxima</div><div class="topic-value">${Number(t.intStadiumCapacity).toLocaleString('pt-BR')} torcedores</div></div></div>` : ''}
+          ${t.strStadiumLocation ? `<div class="topic-card"><div class="topic-icon">📍</div><div><div class="topic-label">Sede / Cidade</div><div class="topic-value">${esc(t.strStadiumLocation)}</div></div></div>` : ''}
+          ${t.strAlternate ? `<div class="topic-card"><div class="topic-icon">🏷️</div><div><div class="topic-label">Outros Nomes</div><div class="topic-value">${esc(t.strAlternate)}</div></div></div>` : ''}
+        </div>
+      </div>`;
+
+    if (last.length > 0) {
+      html += `<div><div class="info-section-title">Últimos Resultados</div>${last.slice(-5).reverse().map(e => matchCard(e, id)).join('')}</div>`;
+    }
+    if (next.length > 0) {
+      html += `<div><div class="info-section-title">Próximos Jogos</div>${next.slice(0, 5).map(e => upcomingCard(e)).join('')}</div>`;
+    }
+
+    document.getElementById('panel-body').innerHTML = html;
+  } catch(e) {
+    document.getElementById('panel-body').innerHTML = '<div class="error-box">Erro ao carregar dados.</div>';
+  }
+}
+
+async function openPlayerPanel(id, name) {
+  openPanel(name);
+
+  try {
+    const res = await fetch(`${API}/lookupplayer.php?id=${id}`);
+    const data = await res.json();
+    const p = data.players?.[0];
+
+    if (!p) { document.getElementById('panel-body').innerHTML = '<div class="error-box">Dados não encontrados.</div>'; return; }
+    const img = p.strCutout || p.strRender || p.strThumb;
+
+    // Lógica de conversão do peso para kg
+    let weightDisplay = "N/A";
+    if(p.strWeight) {
+        const cleanWeight = p.strWeight.toLowerCase().replace(' kg', '').replace(' lbs', '');
+        const numericWeight = parseInt(cleanWeight);
+        if(!isNaN(numericWeight)) {
+            const finalWeight = p.strWeight.toLowerCase().includes('lbs') ? Math.round(numericWeight * 0.453592) : numericWeight;
+            weightDisplay = finalWeight + " kg";
+        }
+    }
+
+    let html = `
+      <div class="hero-banner-wrap">
+        ${p.strThumb ? `<div class="hero-banner-bg" style="background-image: url('${p.strThumb}')"></div>` : ''}
+        <div class="hero-banner-content">
+          ${img ? `<img class="hero-img-player" src="${img}">` : `<div class="hero-img-player" style="display:flex;align-items:center;justify-content:center;font-size:3rem;font-family:var(--font-title);color:var(--muted);background:var(--s1)">${p.strPlayer.charAt(0)}</div>`}
+          <div>
+            ${p.strPosition ? `<div style="color:var(--green);font-size:12px;font-weight:600;text-transform:uppercase;margin-bottom:4px">${traduzirPosicao(p.strPosition)}</div>` : ''}
+            <div class="hero-title-lg" style="font-size:1.5rem">${esc(p.strPlayer)}</div>
+            <div class="hero-sub-lg">
+              ${p.strTeam ? `⚽ Clube Atual: ${esc(p.strTeam)}` : ''}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="info-section-title">Dossiê e Perfil do Atleta</div>
+        <div class="topic-grid">
+          ${p.strNationality ? `<div class="topic-card"><div class="topic-icon">🌎</div><div><div class="topic-label">Nacionalidade</div><div class="topic-value">${esc(p.strNationality)}</div></div></div>` : ''}
+          ${p.dateBorn ? `<div class="topic-card"><div class="topic-icon">🎂</div><div><div class="topic-label">Data de Nascimento</div><div class="topic-value">${formatDate(p.dateBorn)}</div></div></div>` : ''}
+          ${p.strBirthLocation ? `<div class="topic-card"><div class="topic-icon">📍</div><div><div class="topic-label">Local de Nascimento</div><div class="topic-value">${esc(p.strBirthLocation)}</div></div></div>` : ''}
+          ${p.strHeight ? `<div class="topic-card"><div class="topic-icon">📏</div><div><div class="topic-label">Estatura</div><div class="topic-value">${esc(p.strHeight)}</div></div></div>` : ''}
+          <div class="topic-card"><div class="topic-icon">⚖️</div><div><div class="topic-label">Peso</div><div class="topic-value">${weightDisplay}</div></div></div>
+          ${p.strNumber ? `<div class="topic-card"><div class="topic-icon">👕</div><div><div class="topic-label">Número da Camisa</div><div class="topic-value">#${esc(p.strNumber)}</div></div></div>` : ''}
+          ${p.strStatus ? `<div class="topic-card"><div class="topic-icon">📊</div><div><div class="topic-label">Situação</div><div class="topic-value">${traduzirStatus(p.strStatus)}</div></div></div>` : ''}
+          ${p.strWage && p.strWage !== "0" ? `<div class="topic-card"><div class="topic-icon">💰</div><div><div class="topic-label">Valor de Mercado/Salário</div><div class="topic-value">${esc(p.strWage)}</div></div></div>` : ''}
+        </div>
+      </div>`;
+
+    document.getElementById('panel-body').innerHTML = html;
+  } catch(e) {
+    document.getElementById('panel-body').innerHTML = '<div class="error-box">Erro ao carregar dados.</div>';
+  }
+}
+
+function matchCard(e, teamId) {
+  const isHome = e.idHomeTeam === teamId;
+  const gFor = parseInt(e.intHomeScore);
+  const gAgainst = parseInt(e.intAwayScore);
+  const isWinner = isHome ? (gFor > gAgainst) : (gAgainst > gFor);
+  const isDraw = gFor === gAgainst;
+  
+  let r = '';
+  if (!isNaN(gFor) && !isNaN(gAgainst)) {
+    r = isDraw ? 'D' : (isWinner ? 'W' : 'L');
+  }
+  
+  return `
+    <div class="match-item">
+      <div class="match-team">${e.strHomeTeam}</div>
+      <div class="match-score">
+        <div class="score-num">${e.intHomeScore ?? '-'} : ${e.intAwayScore ?? '-'}</div>
+        <div class="match-date">${formatDate(e.dateEvent)}</div>
+        ${r ? `<div class="result-badge result-${r}">${r === 'W' ? 'Vitória' : r === 'L' ? 'Derrota' : 'Empate'}</div>` : ''}
+      </div>
+      <div class="match-team away">${e.strAwayTeam}</div>
+    </div>`;
+}
+
+function upcomingCard(e) {
+  return `
+    <div class="match-item">
+      <div class="match-team">${e.strHomeTeam}</div>
+      <div class="match-score">
+        <div class="score-upcoming">VS</div>
+        <div class="match-date">${formatDate(e.dateEvent)}</div>
+      </div>
+      <div class="match-team away">${e.strAwayTeam}</div>
+    </div>`;
+}
+
+function esc(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function formatDate(d) {
+  if (!d) return '';
+  try { return new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { day:'2-digit', month:'short', year:'numeric' }); }
+  catch { return d; }
+}
+
+function showLoading() {
+  document.getElementById('results-label').textContent = 'Buscando dados...';
+  document.getElementById('results-container').innerHTML = `<div class="loading-grid">${Array(8).fill('<div class="skeleton"></div>').join('')}</div>`;
+}
+
+function showError(msg) {
+  document.getElementById('results-label').textContent = 'Erro na Busca';
+  document.getElementById('results-container').innerHTML = `<div class="error-box">⚠ ${msg}</div>`;
+}
+
+function openPanel(title) {
+  document.getElementById('panel').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('panel-header').innerHTML = `<span class="panel-title">${esc(title)}</span><button class="panel-close" onclick="closePanel()" title="Fechar">✕</button>`;
+  document.getElementById('panel-body').innerHTML = `<div class="state-box"><div class="spinner"></div></div>`;
+}
+
+function closePanel() {
+  document.getElementById('panel').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('search-input').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+</script>
+</body>
+</html>
